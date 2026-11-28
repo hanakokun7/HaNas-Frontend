@@ -1,0 +1,178 @@
+.trash-overlay {
+  z-index: 1100;
+}
+
+.trash-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: min(80vh, 680px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.trash-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 24px 18px;
+  border-bottom: 1px solid #e5e5e7;
+}
+
+.trash-modal-header h3 {
+  margin: 0 0 6px;
+  color: #1d1d1f;
+  font-size: 22px;
+}
+
+.trash-modal-header p {
+  color: #86868b;
+  font-size: 14px;
+}
+
+.trash-close-button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #f5f5f7;
+  color: #1d1d1f;
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.trash-list {
+  min-height: 180px;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.trash-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #fff;
+  color: #1d1d1f;
+  cursor: pointer;
+  text-align: left;
+}
+
+.trash-item:hover {
+  background: #f5f5f7;
+}
+
+.trash-item.selected {
+  border-color: #007aff;
+  background: #e3f2fd;
+}
+
+.trash-item-icon {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  color: #86868b;
+}
+
+.trash-item-icon.folder {
+  color: #007aff;
+}
+
+.trash-item-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.trash-item-details {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.trash-item-name,
+.trash-item-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trash-item-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.trash-item-meta {
+  color: #86868b;
+  font-size: 12px;
+}
+
+.trash-state {
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #86868b;
+}
+
+.trash-state svg {
+  width: 48px;
+  height: 48px;
+  opacity: 0.5;
+}
+
+.trash-state .spinner {
+  width: 32px;
+  height: 32px;
+  border-width: 3px;
+}
+
+.trash-error {
+  margin: 12px 24px 0;
+  color: #d32f2f;
+  font-size: 14px;
+}
+
+.trash-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 24px 20px;
+  border-top: 1px solid #e5e5e7;
+}
+
+.trash-modal-actions .modal-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (max-width: 480px) {
+  .trash-modal {
+    max-height: 88vh;
+    border-radius: 16px;
+  }
+
+  .trash-modal-header {
+    padding: 20px 18px 14px;
+  }
+
+  .trash-modal-actions {
+    flex-wrap: wrap;
+    padding: 14px 18px 18px;
+  }
+
+  .trash-modal-actions .modal-button {
+    flex: 1 1 auto;
+    padding: 10px 12px;
+  }
+}
