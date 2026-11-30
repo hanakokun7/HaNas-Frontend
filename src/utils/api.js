@@ -43,6 +43,14 @@ class HaNasAPI {
     return response.data
   }
 
+  async searchNodes(keyword, currentNodeId) {
+    const response = await this.client.post('/search', {
+      keyword,
+      current_node_id: currentNodeId,
+    })
+    return response.data
+  }
+
   async createFolder(name, oyaId = null) {
     const response = await this.client.post('/upload', {
       filename: name,
@@ -108,18 +116,20 @@ class HaNasAPI {
     return response.data
   }
 
-  async moveNode(id, targetOyaId) {
+  async moveNode(id, targetOyaId, overwrite = false) {
     const response = await this.client.post('/move', {
       src_id: id,
       dst_id: targetOyaId,
+      overwrite,
     })
     return response.data
   }
 
-  async copyNode(id, targetOyaId) {
+  async copyNode(id, targetOyaId, overwrite = false) {
     const response = await this.client.post('/copy', {
       src_id: id,
       dst_id: targetOyaId,
+      overwrite,
     })
     return response.data
   }

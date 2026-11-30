@@ -101,7 +101,31 @@
   padding: 20px;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
+}
+.search-form {
+  display: flex;
+  flex: 1 1 280px;
+  max-width: 480px;
+  gap: 8px;
+}
+.search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid #d2d2d7;
+  border-radius: 10px;
+  background: white;
+  font-size: 15px;
+  outline: none;
+}
+.search-input:focus {
+  border-color: #007aff;
+  box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+}
+.search-button {
+  flex: 0 0 auto;
 }
 .action-button {
   padding: 10px 20px;
@@ -299,6 +323,10 @@
   }
   .action-buttons {
     padding: 15px;
+  }
+  .search-form {
+    flex-basis: 100%;
+    max-width: none;
   }
   .file-list-header {
     padding: 15px;

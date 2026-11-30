@@ -22,11 +22,15 @@ function FileListView() {
   const [showAccountModal, setShowAccountModal] = useState(false)
   const [showTrashModal, setShowTrashModal] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
+  const [searchText, setSearchText] = useState('')
+  const [activeSearchTerm, setActiveSearchTerm] = useState('')
   const fileInputRef = useRef(null)
   useEffect(() => {
     loadFolder(-1)
   }, [])
   const loadFolder = async (folderId) => {
+    setActiveSearchTerm('')
+    setSearchText('')
     setIsLoading(true)
     setError(null)
     try {
@@ -38,6 +42,31 @@ function FileListView() {
       setError(err.response?.data?.message || 'Failed to load folder')
     } finally {
       setIsLoading(false)
+    }
+  }
+  const searchNodes = async (keyword) => {
+    const trimmedKeyword = keyword.trim()
+    if (!trimmedKeyword || !currentFolder) return
+
+    setActiveSearchTerm(trimmedKeyword)
+    setIsLoading(true)
+    setError(null)
+    try {
+      const data = await api.searchNodes(trimmedKeyword, currentFolder.id)
+      setCurrentFolder({ ...data, id: currentFolder.id })
+      setSelectedNodes(new Set())
+      setIsSelectionMode(false)
+    } catch (err) {
+      setError(err.response?.data?.message || t('search_failed'))
+    } finally {
+      setIsLoading(false)
+    }
+  }
+  const refreshCurrentView = () => {
+    if (activeSearchTerm) {
+      searchNodes(activeSearchTerm)
+    } else {
+      loadFolder(currentFolder.id)
     }
   }
   const handleFileUpload = async (files) => {
@@ -64,7 +93,7 @@ function FileListView() {
       }
     }
     setUploadProgress(null)
-    loadFolder(currentFolder.id)
+    refreshCurrentView()
   }
   const handleCreateFolder = async () => {
     if (!newFolderName.trim()) return
@@ -80,7 +109,7 @@ function FileListView() {
       )
       setShowNewFolderModal(false)
       setNewFolderName('')
-      loadFolder(currentFolder.id)
+      refreshCurrentView()
     } catch (err) {
       console.error('Create folder failed:', err)
       console.error('Error response:', err.response?.data)
@@ -95,7 +124,7 @@ function FileListView() {
     if (!confirm(t('delete_confirm'))) return   
     try {
       await api.deleteNode(nodeId)
-      loadFolder(currentFolder.id)
+      refreshCurrentView()
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to delete')
     }
@@ -106,7 +135,7 @@ function FileListView() {
       for (const nodeId of selectedNodes) {
         await api.deleteNode(nodeId)
       }
-      loadFolder(currentFolder.id)
+      refreshCurrentView()
     } catch (err) {
       alert('Failed to delete some items')
     }
@@ -114,7 +143,7 @@ function FileListView() {
   const handleRename = async (nodeId, newName) => {
     try {
       await api.renameNode(nodeId, newName)
-      loadFolder(currentFolder.id)
+      refreshCurrentView()
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to rename')
     }
@@ -143,19 +172,51 @@ function FileListView() {
   }
   const handlePaste = async () => {
     const targetId = currentFolder.id === -1 ? null : currentFolder.id
-    
+
     try {
-      for (const node of copiedNodes) {
-        await api.copyNode(node.id, targetId)
+      if (copiedNodes.some(node => node.oya_id === targetId)) {
+        alert(t('paste_same_folder'))
+        return
       }
-      for (const node of cutNodes) {
-        await api.moveNode(node.id, targetId)
+
+      const targetFolder = activeSearchTerm
+        ? await api.getNode(targetId)
+        : currentFolder
+      const destinationNodes = targetFolder.ko || []
+      const nodesToMove = cutNodes.filter(node => node.oya_id !== targetId)
+      const nodesToPaste = [...copiedNodes, ...nodesToMove]
+      const overwriteNodeIds = new Set(
+        nodesToPaste
+          .filter(node => destinationNodes.some(
+            destination => destination.name === node.name && destination.id !== node.id
+          ))
+          .map(node => node.id)
+      )
+
+      if (overwriteNodeIds.size > 0) {
+        const names = nodesToPaste
+          .filter(node => overwriteNodeIds.has(node.id))
+          .map(node => node.name)
+          .join(', ')
+        if (!confirm(t('paste_overwrite_confirm', { names }))) {
+          return
+        }
+      }
+
+      for (const node of copiedNodes) {
+        await api.copyNode(node.id, targetId, overwriteNodeIds.has(node.id))
+      }
+      for (const node of nodesToMove) {
+        await api.moveNode(node.id, targetId, overwriteNodeIds.has(node.id))
       }
       setCopiedNodes([])
       setCutNodes([])
-      loadFolder(currentFolder.id)
+      refreshCurrentView()
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to paste')
+      const errorMessage = typeof err.response?.data === 'string'
+        ? err.response.data
+        : err.response?.data?.message
+      alert(errorMessage || t('paste_failed'))
     }
   }
   const handleNodeClick = (node) => {
@@ -213,7 +274,7 @@ function FileListView() {
       await processAndUploadEntry(entry, parentId)
     }
     setUploadProgress(null)
-    loadFolder(currentFolder.id)
+    refreshCurrentView()
   }
   const processAndUploadEntry = async (entry, parentId) => {
     if (entry.isFile) {
@@ -276,7 +337,7 @@ function FileListView() {
     return (
       <div className="error-container">
         <p>{error}</p>
-        <button onClick={() => loadFolder(currentFolder?.id || -1)}>
+        <button onClick={() => activeSearchTerm ? searchNodes(activeSearchTerm) : loadFolder(currentFolder?.id || -1)}>
           {t('retry')}
         </button>
       </div>
@@ -369,6 +430,29 @@ function FileListView() {
         </div>
       )}
       <div className="action-buttons">
+        <form
+          className="search-form"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault()
+            searchNodes(searchText)
+          }}
+        >
+          <input
+            type="search"
+            className="search-input"
+            placeholder={t('search_placeholder')}
+            aria-label={t('search')}
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+          />
+          <button type="submit" className="action-button search-button">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 1 0 14 15.5l.27.28v.79l5 4.99L20.49 20l-4.99-5zm-5 0A4.5 4.5 0 1 1 10.5 5a4.5 4.5 0 0 1 0 9z" />
+            </svg>
+            {t('search')}
+          </button>
+        </form>
         <button className="action-button primary" onClick={() => fileInputRef.current?.click()}>
           <svg viewBox="0 0 24 24" fill="currentColor">
             <path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z" />
@@ -389,7 +473,7 @@ function FileListView() {
             {t('paste')}
           </button>
         )}
-        <button className="action-button" onClick={() => loadFolder(currentFolder.id)}>
+        <button className="action-button" onClick={refreshCurrentView}>
           <svg viewBox="0 0 24 24" fill="currentColor">
             <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" />
           </svg>
@@ -409,7 +493,7 @@ function FileListView() {
               onRename={(newName) => handleRename(node.id, newName)}
               onCopy={() => handleCopy(node)}
               onCut={() => handleCut(node)}
-              onRefresh={() => loadFolder(currentFolder.id)}
+              onRefresh={refreshCurrentView}
             />
           ))
         ) : (
@@ -417,7 +501,7 @@ function FileListView() {
             <svg viewBox="0 0 24 24" fill="currentColor">
               <path d="M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm0 12H4V8h16v10z" />
             </svg>
-            <p>{t('empty_folder')}</p>
+            <p>{activeSearchTerm ? t('search_empty') : t('empty_folder')}</p>
           </div>
         )}
       </div>
@@ -512,7 +596,7 @@ function FileListView() {
       {showTrashModal && (
         <TrashModal
           onClose={() => setShowTrashModal(false)}
-          onChanged={() => loadFolder(currentFolder.id)}
+          onChanged={refreshCurrentView}
         />
       )}
       {uploadProgress && (
