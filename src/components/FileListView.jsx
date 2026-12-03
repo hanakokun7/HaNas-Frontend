@@ -343,6 +343,7 @@ function FileListView() {
       </div>
     )
   }
+  const visibleNodes = currentFolder?.ko?.filter((node) => !node.del_f) ?? []
   return (
     <div 
       className={`file-list-container ${isDragging ? 'drag-over' : ''}`}
@@ -481,8 +482,8 @@ function FileListView() {
         </button>
       </div>
       <div className="file-grid">
-        {currentFolder?.ko && currentFolder.ko.length > 0 ? (
-          currentFolder.ko.map((node) => (
+        {visibleNodes.length > 0 ? (
+          visibleNodes.map((node) => (
             <FileItem
               key={node.id}
               node={node}
