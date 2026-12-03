@@ -70,6 +70,7 @@
   "upload_failed": "업로드 실패",
   "folder_create_failed": "폴더 생성 실패",
   "folder_exists": "같은 이름의 폴더가 이미 존재합니다",
+  "item_exists": "같은 이름의 항목이 이미 존재합니다",
   "overwrite_confirm": "다음 파일이 이미 존재합니다: {names}. 덮어쓰시겠습니까?",
   "delete_failed": "삭제 실패",
   "delete_multiple_failed": "일부 항목 삭제 실패",

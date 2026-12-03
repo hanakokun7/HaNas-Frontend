@@ -113,8 +113,8 @@ function FileListView() {
     } catch (err) {
       console.error('Create folder failed:', err)
       console.error('Error response:', err.response?.data)
-      if (err.response?.status === 409 || err.response?.data?.includes('folder_exists')) {
-        alert(t('folder_exists'))
+      if (err.response?.status === 409 || err.response?.data?.includes('item_exists')) {
+        alert(t('item_exists'))
       } else {
         alert(err.response?.data?.message || t('folder_create_failed'))
       }

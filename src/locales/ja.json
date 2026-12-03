@@ -68,6 +68,7 @@
   "share_delete_failed": "共有リンクの削除に失敗しました",  "upload_failed": "アップロードに失敗しました",
   "folder_create_failed": "フォルダの作成に失敗しました",
   "folder_exists": "同じ名前のフォルダがすでに存在します",
+  "item_exists": "同じ名前の項目がすでに存在します",
   "overwrite_confirm": "次のファイルがすでに存在します: {names}。上書きしますか？",
   "delete_failed": "削除に失敗しました",
   "delete_multiple_failed": "一部の項目の削除に失敗しました",
