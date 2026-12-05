@@ -72,7 +72,7 @@ function FileListView() {
   const handleFileUpload = async (files) => {
     const filesArray = Array.from(files)
     const existingFiles = filesArray.filter(file => 
-      currentFolder.ko?.some(node => !node.is_dir && node.name === file.name)
+      currentFolder.ko?.some(node => node.name === file.name)
     )
     if (existingFiles.length > 0) {
       const fileNames = existingFiles.map(f => f.name).join(', ')
@@ -261,7 +261,7 @@ function FileListView() {
     }
     const fileEntries = entries.filter(e => e.isFile)
     const existingFiles = fileEntries.filter(entry => 
-      currentFolder.ko?.some(node => !node.is_dir && node.name === entry.name)
+      currentFolder.ko?.some(node => node.name === entry.name)
     )
     if (existingFiles.length > 0) {
       const fileNames = existingFiles.map(e => e.name).join(', ')

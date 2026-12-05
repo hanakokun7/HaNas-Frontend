@@ -71,7 +71,7 @@
   "folder_create_failed": "Failed to create folder",
   "folder_exists": "A folder with this name already exists",
   "item_exists": "A item with this name already exists",
-  "overwrite_confirm": "The following files already exist: {names}. Do you want to overwrite them?",
+  "overwrite_confirm": "The following items already exist: {names}. Do you want to overwrite them?",
   "delete_failed": "Failed to delete",
   "delete_multiple_failed": "Failed to delete some items",
   "rename_failed": "Failed to rename",
