@@ -259,6 +259,20 @@
   width: 100%;
   margin-bottom: 10px;
 }
+.account-delete-text {
+  display: block;
+  margin: 24px auto 0;
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+  color: #ff3b30;
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: underline;
+}
+.account-delete-text:hover {
+  color: #d32f2f;
+}
 .upload-toast {
   position: fixed;
   bottom: 20px;

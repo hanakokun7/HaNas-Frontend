@@ -38,6 +38,14 @@ class HaNasAPI {
     return response.data
   }
 
+  async changePassword(originpass, newpass) {
+    const response = await this.client.post('/change-password', {
+      originpass,
+      newpass,
+    })
+    return response.data
+  }
+
   async getNode(id = -1) {
     const response = await this.client.get(`/node/${id}`)
     return response.data
@@ -131,6 +139,15 @@ class HaNasAPI {
       dst_id: targetOyaId,
       overwrite,
     })
+    return response.data
+  }
+
+  async downloadMultiple(ids) {
+    const response = await this.client.post(
+      '/multipledownload',
+      { ids },
+      { responseType: 'blob' }
+    )
     return response.data
   }
 

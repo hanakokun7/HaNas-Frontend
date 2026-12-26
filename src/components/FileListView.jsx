@@ -20,6 +20,10 @@ function FileListView() {
   const [newFolderName, setNewFolderName] = useState('')
   const [uploadProgress, setUploadProgress] = useState(null)
   const [showAccountModal, setShowAccountModal] = useState(false)
+  const [showPasswordModal, setShowPasswordModal] = useState(false)
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [showTrashModal, setShowTrashModal] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
   const [searchText, setSearchText] = useState('')
@@ -169,6 +173,42 @@ function FileListView() {
     setCopiedNodes([])
     setIsSelectionMode(false)
     setSelectedNodes(new Set())
+  }
+  const handleDownloadSelected = async () => {
+    try {
+      const blob = await api.downloadMultiple(Array.from(selectedNodes))
+      const url = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = 'Download.zip'
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      alert(err.response?.data?.message || t('download_failed'))
+    }
+  }
+  const handleChangePassword = async () => {
+    if (!currentPassword || !newPassword || newPassword !== confirmPassword) {
+      alert(t('password_change_invalid'))
+      return
+    }
+    try {
+      await api.changePassword(currentPassword, newPassword)
+      setShowPasswordModal(false)
+      setShowAccountModal(true)
+      setCurrentPassword('')
+      setNewPassword('')
+      setConfirmPassword('')
+      alert(t('password_change_success'))
+    } catch (err) {
+      alert(err.response?.data?.message || t('password_change_failed'))
+    }
+  }
+  const closePasswordModal = () => {
+    setShowPasswordModal(false)
+    setShowAccountModal(true)
   }
   const handlePaste = async () => {
     const targetId = currentFolder.id === -1 ? null : currentFolder.id
@@ -422,6 +462,12 @@ function FileListView() {
             </svg>
             {t('cut')}
           </button>
+          <button className="toolbar-button" onClick={handleDownloadSelected}>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+            </svg>
+            {t('download')}
+          </button>
           <button className="toolbar-button danger" onClick={handleDeleteSelected}>
             <svg viewBox="0 0 24 24" fill="currentColor">
               <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
@@ -572,8 +618,20 @@ function FileListView() {
             >
               {t('logout')}
             </button>
-            <button 
-              className="modal-button danger full-width" 
+            <button
+              className="modal-button full-width"
+              onClick={() => {
+                setShowAccountModal(false)
+                setShowPasswordModal(true)
+              }}
+            >
+              {t('change_password')}
+            </button>
+            <button className="modal-button full-width" onClick={() => setShowAccountModal(false)}>
+              {t('close')}
+            </button>
+            <button
+              className="account-delete-text"
               onClick={async () => {
                 const password = prompt(t('delete_account_prompt'))
                 if (password) {
@@ -588,9 +646,46 @@ function FileListView() {
             >
               {t('delete_account')}
             </button>
-            <button className="modal-button" onClick={() => setShowAccountModal(false)}>
-              {t('close')}
-            </button>
+          </div>
+        </div>
+      )}
+      {showPasswordModal && (
+        <div className="modal-overlay" onClick={closePasswordModal}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h3>{t('change_password')}</h3>
+            <input
+              type="password"
+              className="form-input"
+              placeholder={t('current_password')}
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              autoComplete="current-password"
+              autoFocus
+            />
+            <input
+              type="password"
+              className="form-input"
+              placeholder={t('new_password')}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              autoComplete="new-password"
+            />
+            <input
+              type="password"
+              className="form-input"
+              placeholder={t('confirm_password')}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              autoComplete="new-password"
+            />
+            <div className="modal-actions">
+              <button className="modal-button" onClick={closePasswordModal}>
+                {t('cancel')}
+              </button>
+              <button className="modal-button primary" onClick={handleChangePassword}>
+                {t('change_password')}
+              </button>
+            </div>
           </div>
         </div>
       )}
