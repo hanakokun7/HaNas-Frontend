@@ -6,6 +6,37 @@ import DocumentViewer from './DocumentViewer'
 import NodeInfoModal from './NodeInfoModal'
 import './FileItem.css'
 
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      // Fall back for browsers that expose Clipboard API only in secure contexts.
+    }
+  }
+
+  const textarea = document.createElement('textarea')
+  textarea.value = text
+  textarea.setAttribute('readonly', '')
+  textarea.style.position = 'fixed'
+  textarea.style.opacity = '0'
+  document.body.appendChild(textarea)
+  textarea.select()
+  textarea.setSelectionRange(0, text.length)
+
+  let copied = false
+  try {
+    copied = document.execCommand('copy')
+  } catch {
+    copied = false
+  } finally {
+    document.body.removeChild(textarea)
+  }
+
+  return copied
+}
+
 function FileItem({ node, isSelected, isSelectionMode, onClick, onDelete, onRename, onCopy, onCut, onRefresh }) {
   const { t } = useTranslation()
   const [showMenu, setShowMenu] = useState(false)
@@ -24,12 +55,9 @@ function FileItem({ node, isSelected, isSelectionMode, onClick, onDelete, onRena
     try {
       const response = await api.createShareLink(node.id)
       const shareUrl = api.getShareUrl(response.token)
-      let clipboardSuccess = false
-      try {
-        await navigator.clipboard.writeText(shareUrl)
-        clipboardSuccess = true
+      if (await copyTextToClipboard(shareUrl)) {
         alert(t('share_link_copied'))
-      } catch (e) {
+      } else {
         window.prompt(t('share_link_copied'), shareUrl)
       }
       if (onRefresh) onRefresh()
@@ -41,8 +69,11 @@ function FileItem({ node, isSelected, isSelectionMode, onClick, onDelete, onRena
   const handleCopyShareLink = async () => {
     if (!node.share_token) return
     const shareUrl = api.getShareUrl(node.share_token)
-    await navigator.clipboard.writeText(shareUrl)
-    alert(t('share_link_copied'))
+    if (await copyTextToClipboard(shareUrl)) {
+      alert(t('share_link_copied'))
+    } else {
+      window.prompt(t('share_link_copied'), shareUrl)
+    }
     setShowMenu(false)
   }
   const handleDeleteShare = async () => {
